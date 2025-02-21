@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# Get the currently logged-in user
+CURRENT_USER=$(stat -f%Su /dev/console)
+USER_HOME="/Users/$CURRENT_USER"
+
+# Define correct paths
+DOCUMENTS_FOLDER="$USER_HOME/Documents"
+CHECKFILE="$DOCUMENTS_FOLDER/logic-config-filecheck"
+PREFERENCES_FOLDER="$USER_HOME/Library/Preferences"
+DOWNLOAD_URL="https://dcatacademy-my.sharepoint.com/:u:/g/personal/aelfero_stcatherines_college/EZArpI0O9dFNvNwHoqjsxC0BDLuGb_wsS0BWWkftSFAFyw?e=6B7R0y"
+DOWNLOADED_FILE="$PREFERENCES_FOLDER/downloaded_file"
+
+# Ensure the Documents directory exists
+if [ ! -d "$DOCUMENTS_FOLDER" ]; then
+    echo "Documents folder not found! Creating it..."
+    mkdir -p "$DOCUMENTS_FOLDER"
+fi
+
+# Check if logic-config-filecheck exists
+if [ ! -f "$CHECKFILE" ]; then
+    # Create logic-config-filecheck in the Documents folder
+    touch "$CHECKFILE"
+    echo "Logic config filecheck created at $CHECKFILE"
+
+    # Download the file from OneDrive and place it in the Preferences folder
+    curl -L -o "$DOWNLOADED_FILE" "$DOWNLOAD_URL"
+
+    # Verify download
+    if [ -f "$DOWNLOADED_FILE" ]; then
+        echo "File downloaded successfully to $PREFERENCES_FOLDER"
+    else
+        echo "Download failed"
+    fi
+else
+    echo "Logic config filecheck already exists. No action taken."
+fi
